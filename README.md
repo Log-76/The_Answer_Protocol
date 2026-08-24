@@ -1,6 +1,7 @@
 # The_Answer_Protocol
 
 Votre groupe devra fournir :
+
 • Un serveur implémentant l'ensemble complet des commandes du protocole ci-joint.
 • Un client CLI pour une interaction en mode texte.
 • Un client GUI (kit d'outils de votre choix) pour une interface plus riche.
