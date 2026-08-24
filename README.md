@@ -17,5 +17,3 @@ arguments et les réponses attendues.
 • Les codes d’erreur et les structures de réponse.
 Votre implémentation doit prendre en charge toutes les commandes et tous les événements définis dans ce
 document.
-
-Traduit avec DeepL.com (version gratuite)
