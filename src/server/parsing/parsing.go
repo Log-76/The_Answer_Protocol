@@ -10,6 +10,6 @@ def parsing(file string)
 	defer data.Close()
 
 	var value string
-	err = yaml..NewDecoder(data).Decode(&value)
+	err = yaml.NewDecoder(data).Decode(&value)
 	return &value, err
 }
