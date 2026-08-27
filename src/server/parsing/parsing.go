@@ -8,4 +8,8 @@ def parsing(file string)
 	if err != nil
 		return nil, err
 	defer data.Close()
+
+	var value string
+	err = yaml..NewDecoder(data).Decode(&value)
+	return &value, err
 }
