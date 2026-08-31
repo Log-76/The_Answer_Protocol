@@ -2,18 +2,17 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"gopkg.in/yaml.v3"
+	"os"
 )
 
 type World struct {
 	Name string `yaml:"name"`
 }
 
-
-func LoadWorld(file string)(*World, error){
+func LoadWorld(file string) (*World, error) {
 	data, err := os.Open(file)
-	if err != nil{
+	if err != nil {
 		return nil, err
 	}
 	defer data.Close()
