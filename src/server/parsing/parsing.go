@@ -2,8 +2,9 @@ package main
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"os"
+
+	"gopkg.in/yaml.v3"
 )
 
 type World struct {
@@ -22,7 +23,7 @@ func LoadWorld(file string) (*World, error) {
 	if err != nil{
 		return nil, err
 	}
-	return &world, err
+	return &world, nil
 }
 
 // Un appel de fonction doit obligatoirement être fait DANS une fonction,
