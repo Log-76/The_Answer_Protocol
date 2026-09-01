@@ -20,7 +20,7 @@ func LoadWorld(file string) (*World, error) {
 
 	var world World
 	err = yaml.NewDecoder(data).Decode(&world)
-	if err != nil{
+	if err != nil {
 		return nil, err
 	}
 	return &world, nil
