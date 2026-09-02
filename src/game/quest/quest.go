@@ -5,6 +5,12 @@ import ("gopkg.in/yaml.v3")
 type Quest struct{
 	Id int `yaml:"id"`
 	Name string `yaml:"name"`
-	Objective string `yaml:"objective of quest"`
+	Type string `yaml:"typequest"`
+	Objective string `yaml:"objective"`
 	Recomp int `yaml:"recomp"`
+	Npc string `yaml:"pnj"`
+}
+
+func GenerateQuest(){
+
 }
