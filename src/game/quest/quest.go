@@ -9,6 +9,7 @@ type Quest struct{
 	Objective string `yaml:"objective"`
 	Recomp int `yaml:"recomp"`
 	Npc string `yaml:"pnj"`
+	Status string
 }
 
 func GenerateQuest(){
