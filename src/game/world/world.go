@@ -13,3 +13,7 @@ type world struct{
 	Spawn []string `yaml:"spawn"`
 	Item  []string `yaml:"item"`
 }
+
+func LoadWorld (file string)(*world, error){
+	
+}
