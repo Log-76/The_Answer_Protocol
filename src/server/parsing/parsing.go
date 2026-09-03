@@ -10,14 +10,3 @@ func LoadYAML(file string)([]byte, error){
 	}
 	return data, nil
 }
-
-// // Un appel de fonction doit obligatoirement être fait DANS une fonction,
-// // main() ici (ou dans un test), jamais au niveau racine du fichier.
-// func main() {
-// 	world, err := LoadWorld("test.yaml")
-// 	if err != nil {
-// 		fmt.Println("Erreur:", err)
-// 		return
-// 	}
-// 	fmt.Printf("%+v\n", world)
-// }
