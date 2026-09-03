@@ -7,23 +7,23 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type World struct {
+type Data struct {
 	Name string `yaml:"name"`
 }
 
-func LoadWorld(file string) (*World, error) {
+func LoadYAML(file string) (*Data, error) {
 	data, err := os.Open(file)
 	if err != nil {
 		return nil, err
 	}
 	defer data.Close()
 
-	var world World
-	err = yaml.NewDecoder(data).Decode(&world)
+	var data2 Data
+	err = yaml.NewDecoder(data).Decode(&data2)
 	if err != nil {
 		return nil, err
 	}
-	return &world, nil
+	return &data2, nil
 }
 
 // // Un appel de fonction doit obligatoirement être fait DANS une fonction,
