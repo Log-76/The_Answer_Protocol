@@ -5,7 +5,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type world struct{
+type World struct{
 	Id string `yaml:"id"`
 	Name string `yaml:"name"`
 	Description string `yaml:"description"`
@@ -14,7 +14,10 @@ type world struct{
 	Item  []string `yaml:"item"`
 }
 
-func LoadWorld (file string)(*world, error){
+func LoadWorld (file string)(*World, error){
 	dataWorld, err := parsing.LoadYAML(file)
-	
+	if err != nil{
+		return nil
+	}
+
 }
