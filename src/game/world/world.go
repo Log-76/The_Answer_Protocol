@@ -1,7 +1,7 @@
 package world
 
 import (
-	"parsing"
+	"the_answer_protocol/src/server/parsing"
 	"gopkg.in/yaml.v3"
 )
 
