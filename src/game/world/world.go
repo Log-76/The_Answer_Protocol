@@ -20,7 +20,7 @@ func LoadWorld (file string)(*World, error){
 	if err != nil{
 		return nil, err
 	}
-	err = yaml.Umarshal(dataWorld, &world)
+	err = yaml.Unmarshal(dataWorld, &world)
 	if err != nil{
 		return nil, err
 	}
