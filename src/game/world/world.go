@@ -17,7 +17,7 @@ type World struct{
 func LoadWorld (file string)(*World, error){
 	dataWorld, err := parsing.LoadYAML(file)
 	if err != nil{
-		return nil
+		return nil, err
 	}
-
+	return dataWorld
 }
