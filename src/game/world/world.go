@@ -9,15 +9,20 @@ type World struct{
 	Id string `yaml:"id"`
 	Name string `yaml:"name"`
 	Description string `yaml:"description"`
-	Exits []string `yaml:"exits"`
-	Spawn []string `yaml:"spawn"`
-	Item  []string `yaml:"item"`
+	Exits map[string]string `yaml:"exits"`
+	Spawn map[string]string  `yaml:"spawn"`
+	Item  map[string]string  `yaml:"item"`
 }
 
 func LoadWorld (file string)(*World, error){
+	var world World
 	dataWorld, err := parsing.LoadYAML(file)
 	if err != nil{
 		return nil, err
 	}
-	return dataWorld
+	err = yaml.Umarshal(dataWorld, &world)
+	if err != nil{
+		return nil, err
+	}
+	return world, nil
 }
