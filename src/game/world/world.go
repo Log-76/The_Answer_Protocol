@@ -7,11 +7,20 @@ import (
 
 type World struct{
 	Id string `yaml:"id"`
+
+}
+
+type Spawn struct{
+	NPCType string `yaml:"npc_type"`
+	Count int `yaml:"count"`
+}
+
+type Room struct{
 	Name string `yaml:"name"`
 	Description string `yaml:"description"`
-	Exits map[string]string `yaml:"exits"`
-	Spawn map[string]string  `yaml:"spawn"`
-	Item  map[string]string  `yaml:"item"`
+	Exits map[]string `yaml:"exits"`
+	Spawns []Spawn  `yaml:"spawns"`
+	Item  []Items  `yaml:"items"`
 }
 
 func LoadWorld (file string)(*World, error){
@@ -24,5 +33,5 @@ func LoadWorld (file string)(*World, error){
 	if err != nil{
 		return nil, err
 	}
-	return world, nil
+	return &world, nil
 }
