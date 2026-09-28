@@ -6,8 +6,7 @@ import (
 )
 
 type World struct{
-	Id string `yaml:"id"`
-
+	Locations map[string]Room `yaml:"locations"`
 }
 
 type Spawn struct{
@@ -18,9 +17,9 @@ type Spawn struct{
 type Room struct{
 	Name string `yaml:"name"`
 	Description string `yaml:"description"`
-	Exits map[]string `yaml:"exits"`
+	Exits map[string]string `yaml:"exits"`
 	Spawns []Spawn  `yaml:"spawns"`
-	Item  []Items  `yaml:"items"`
+	Item  []Item  `yaml:"items"`
 }
 
 func LoadWorld (file string)(*World, error){
