@@ -2,6 +2,7 @@ package world
 
 import (
 	"the_answer_protocol/src/server/parsing"
+	"the_answer_protocol/src/game/world/items"
 	"gopkg.in/yaml.v3"
 )
 
