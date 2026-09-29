@@ -1,3 +1,11 @@
+package main
+
+import (
+	"log/slog"
+	"net"
+	"os"
+)
+
 type Client struct {
 	hub	*Hub
 	conn	net.Conn
@@ -7,6 +15,7 @@ type Client struct {
 	hp	int
 	inventory	[]string
 	quest	[]string
+	room	*Room
 }
 
 func (c *Client)response(str string) {

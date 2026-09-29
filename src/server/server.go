@@ -1,29 +1,29 @@
 package main
 
-import ("net",
-	"log",
-	"strings",
-	"time")
-
-var startTime time.Time
+import (
+	"log/slog"
+	"net"
+	"os"
+)
 
 func main() {
-	startTime = time.now()
-	listener, error = net.Listener("tcp", 8080)
-	if error != nil{
-		return fmt.Errorf("Failed to establish the servers: %w", error)
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+
+	listener, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		slog.Error("listen failed", "err", err)
+		os.Exit(1)
 	}
 	defer listener.Close()
-	fmt.Println("TCP server started on port: 8080")
+	slog.Info("server started", "port", 8080)
+
+	hub := NewHub()
 	for {
-		conn, error = listener.accept()
-		if error != nil {
-			return fmt.Errorf("Failed to read command: %w", error)
+		conn, err := listener.Accept()
+		if err != nil {
+			slog.Warn("accept failed", "err", err)
 			continue
 		}
-		go tcp_handle_connection(conn)
+		go hub.serveConn(conn)
 	}
 }
-
-func tcp_handle_connection(conn net.Conn) {
-	defer conn.Close()
