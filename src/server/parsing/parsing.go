@@ -1,9 +1,10 @@
 package parsing
 
-import ("os")
+import (
+	"os"
+)
 
-
-func LoadYAML(file string)([]byte, error){
+func LoadYAML(file string) ([]byte, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
