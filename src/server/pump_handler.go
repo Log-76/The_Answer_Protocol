@@ -1,3 +1,11 @@
+package main
+
+import (
+	"strings"
+	"fmt"
+	"bufio"
+)
+
 func (c *Client) readPump() {
 	scanner := bufio.NewScanner(c.conn)
 	scanner.Buffer(make([]byte, 0, 1024), 1024)
@@ -14,6 +22,7 @@ func (c *Client) readPump() {
 }
 
 func (c *Client) writePump() {
+	defer close(c.done)
 	for msg := range c.send {
 		if _, err := fmt.Fprintf(c.conn, "%s\n", msg); err != nil {
 			return

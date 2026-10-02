@@ -3,6 +3,7 @@ package main
 import (
 	"net"
 	"sync"
+	"time"
 )
 
 type Hub struct {
@@ -19,7 +20,7 @@ type Room struct {
 	description string
 	exits	map[string]string
 	players	map[string]*Client
-	items	[]*Items
+	items	[]*Item
 	npcs	[]*NPC
 }
 
@@ -38,11 +39,16 @@ func NewHub(rooms []*Room) *Hub {
 
 func (h *Hub) serveConn(conn net.Conn) {
 	defer conn.Close()
-	c := &Client{hub: h, conn: conn, send: make(chan string, 64), hp: 100}
+	c := &Client{hub: h, conn: conn, send: make(chan string, 64),
+	hp: 100, done: make(chan struct{})}
 	go c.writePump()
 	c.push("OK hello proto=1")
 	c.readPump()
 	h.removeClient(c)
+	select {
+	case <-c.done:
+	case <-time.After(2 *time.Second):
+	}
 }
 
 func (h *Hub) leaveRoomLocked(c *Client) {

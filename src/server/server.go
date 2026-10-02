@@ -17,7 +17,7 @@ func main() {
 	defer listener.Close()
 	slog.Info("server started", "port", 8080)
 
-	hub := NewHub()
+	hub := NewHub(nil)
 	for {
 		conn, err := listener.Accept()
 		if err != nil {

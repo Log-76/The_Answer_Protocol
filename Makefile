@@ -61,7 +61,7 @@ build: server cli gui
 
 server:
 	@$(ECHO) ">>> $(YELLOW)Building TAP server...$(RESET)"
-	$(GO) build -o $(BINDIR)/tap-server ./tap/src/cmd/server
+	$(GO) build -o $(BINDIR)/tap-server ./src/server
 
 cli:
 	@$(ECHO) ">>> $(YELLOW)Building TAP CLI client...$(RESET)"
