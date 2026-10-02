@@ -22,7 +22,7 @@ type Room struct{
 	Description string `yaml:"description"`
 	Exits map[string]string `yaml:"exits"`
 	Spawns []Spawn  `yaml:"spawns"`
-	Item  map[string]items.Items  `yaml:"items"`
+	Item  map[string]items.Item  `yaml:"items"`
 }
 
 func LoadWorld (file string)(*World, error){
