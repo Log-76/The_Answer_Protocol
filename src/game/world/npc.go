@@ -4,6 +4,11 @@ import(
 	"the_answer_protocol/src/game/quest/quest"
 )
 
+type NPCs struct{
+	npc struct{
+		Npc map[string]NPC `yaml:"npcs"`
+	}`yaml:"world"`
+}
 
 type NPC struct{
 	Name string `yaml:"name"`
