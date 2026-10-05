@@ -4,24 +4,26 @@ import (
 	"net"
 	"sync"
 	"time"
+	"log/slog"
 )
 
 type Hub struct {
-	rooms	map[string]*Room
-	npcs	map[string]*NPC
-	clients	map[string]*Client
-	groups	map[string]*Group
-	mu	sync.Mutex
+	startRoom	*Room
+	rooms   map[string]*Room
+	npcs    map[string]*NPC
+	clients map[string]*Client
+	groups  map[string]*Group
+	mu      sync.Mutex
 }
 
 type Room struct {
-	id	string
-	name	string
+	id          string
+	name        string
 	description string
-	exits	map[string]string
-	players	map[string]*Client
-	items	[]*Item
-	npcs	[]*NPC
+	exits       map[string]string
+	players     map[string]*Client
+	items       []*Item
+	npcs        []*NPC
 }
 
 func NewHub(rooms []*Room) *Hub {
@@ -39,21 +41,24 @@ func NewHub(rooms []*Room) *Hub {
 
 func (h *Hub) serveConn(conn net.Conn) {
 	defer conn.Close()
+	addr := conn.RemoteAddr().String()
+	slog.Info("client connect", "event", "conn.open", "addr", addr)
 	c := &Client{hub: h, conn: conn, send: make(chan string, 64),
-	hp: 100, done: make(chan struct{})}
+		hp: 100, done: make(chan struct{})}
 	go c.writePump()
 	c.push("OK hello proto=1")
 	c.readPump()
 	h.removeClient(c)
 	select {
 	case <-c.done:
-	case <-time.After(2 *time.Second):
+	case <-time.After(2 * time.Second):
 	}
+	slog.Info("client disconnected", "event", "conn.close", "addr", addr)
 }
 
 func (h *Hub) leaveRoomLocked(c *Client) {
 	if c.room == nil {
-		return 
+		return
 	}
 	delete(c.room.players, c.username)
 	for _, p := range c.room.players {
