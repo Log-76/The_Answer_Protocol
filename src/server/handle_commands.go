@@ -17,6 +17,7 @@ type lookReply struct {
 	Room    roomView `json:"room"`
 	Items   []string `json:"items"`
 	Players []string `json:"players"`
+	NPC	[]string `json: "Spawns"`
 }
 
 func (c *Client) handleConnection(username string) {
@@ -57,12 +58,16 @@ func (c *Client) handleLook() {
 		Room: roomView{ID: r.Name, Name: r.Name, Description: r.Description, Exits: r.Exits},
 		Items:   []string{},
 		Players: []string{},
+		NPC:	 []string{},
 	}
 	for _, it := range r.Items {
 		reply.Items = append(reply.Items, it)
 	}
 	for _, p := range c.hub.clients {
 		reply.Players = append(reply.Players, p.username)
+	}
+	for _, n := range r.Spawns {
+		reply.NPC = append(reply.NPC, n.NPCType)
 	}
 	data, err := json.Marshal(reply)
 	if err != nil {
