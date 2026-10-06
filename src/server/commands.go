@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"the_answer_protocol/src/world"
 )
 
 type Client struct {
@@ -14,7 +15,7 @@ type Client struct {
 	hp         int
 	inventory  []string
 	quest      []string
-	room       *Room
+	room       world.Room
 }
 
 func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {

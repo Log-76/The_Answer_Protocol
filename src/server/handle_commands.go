@@ -4,7 +4,6 @@ import (
 	"strings"
 	"encoding/json"
 	"log/slog"
-	"sort"
 )
 
 type roomView struct {
@@ -16,9 +15,8 @@ type roomView struct {
 
 type lookReply struct {
 	Room    roomView `json:"room"`
-	Players []string `json:"players"`
 	Items   []string `json:"items"`
-	NPCs    []string `json:"npcs"`
+	Players []string `json:"players"`
 }
 
 func (c *Client) handleConnection(username string) {
@@ -50,28 +48,22 @@ func (c *Client) handleLook() {
 	defer c.hub.mu.Unlock()
 
 	r := c.room
-	if r == nil {
+	if r.Name == "" {
 		c.push("ERR 500 NOT_IN_ROOM")
 		return
 	}
 
 	reply := lookReply{
-		Room: roomView{ID: r.id, Name: r.name, Description: r.description, Exits: r.exits},
-		Players: []string{},
+		Room: roomView{ID: r.Name, Name: r.Name, Description: r.Description, Exits: r.Exits},
 		Items:   []string{},
-		NPCs:    []string{},
+		Players: []string{},
 	}
-	for name := range r.players {
-		reply.Players = append(reply.Players, name)
+	for _, it := range r.Items {
+		reply.Items = append(reply.Items, it)
 	}
-	sort.Strings(reply.Players)
-	for _, it := range r.items {
-		reply.Items = append(reply.Items, it.Name)
+	for _, p := range c.hub.clients {
+		reply.Players = append(reply.Players, p.username)
 	}
-	for _, n := range r.npcs {
-		reply.NPCs = append(reply.NPCs, n.Name)
-	}
-
 	data, err := json.Marshal(reply)
 	if err != nil {
 		slog.Error("marshal failed", "event", "look.marshal", "err", err)

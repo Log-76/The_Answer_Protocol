@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 	"log/slog"
-	"the_answer_protocol/src/game/world"
+	"the_answer_protocol/src/world"
 
 )
 
@@ -32,7 +32,7 @@ type Room struct {
 	npcs        []world.NPC
 }
 
-func NewHub(rooms []world.Room) *Hub {
+func NewHub(rooms map[string]world.Room) *Hub {
 	h := &Hub{
 		rooms:   make(map[string]world.Room),
 		npcs:    make(map[string]world.NPC),
@@ -45,12 +45,12 @@ func NewHub(rooms []world.Room) *Hub {
 	return h
 }
 
-func (h *Hub) serveConn(conn net.Conn) {
+func (h *Hub) serveConn(conn net.Conn, spawning_room world.Room) {
 	defer conn.Close()
 	addr := conn.RemoteAddr().String()
 	slog.Info("client connect", "event", "conn.open", "addr", addr)
 	c := &Client{hub: h, conn: conn, send: make(chan string, 64),
-		hp: 100, done: make(chan struct{})}
+		hp: 100, done: make(chan struct{}), room: spawning_room}
 	go c.writePump()
 	c.push("OK hello proto=1")
 	c.readPump()
@@ -63,14 +63,13 @@ func (h *Hub) serveConn(conn net.Conn) {
 }
 
 func (h *Hub) leaveRoomLocked(c *Client) {
-	if c.room == nil {
+	if c.room.Name == "" {
 		return
-	}
-	delete(c.room.players, c.username)
-	for _, p := range c.room.players {
+	}	
+	for _, p := range h.clients {
 		p.push("EVT ROOM PRESENCE LEAVE " + c.username)
 	}
-	c.room = nil
+	c.room.Name = ""
 }
 
 func (h *Hub) removeClient(c *Client) {
