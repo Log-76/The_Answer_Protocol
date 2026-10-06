@@ -5,12 +5,18 @@ import (
 	"sync"
 	"time"
 	"log/slog"
+	"the_answer_protocol/src/game/world"
+
 )
+
+type Group struct{
+	nbr	int
+}
 
 type Hub struct {
 	startRoom	*Room
-	rooms   map[string]*Room
-	npcs    map[string]*NPC
+	rooms   map[string]world.Room
+	npcs    map[string]world.NPC
 	clients map[string]*Client
 	groups  map[string]*Group
 	mu      sync.Mutex
@@ -22,19 +28,19 @@ type Room struct {
 	description string
 	exits       map[string]string
 	players     map[string]*Client
-	items       []*Item
-	npcs        []*NPC
+	items       []world.Item
+	npcs        []world.NPC
 }
 
-func NewHub(rooms []*Room) *Hub {
+func NewHub(rooms []world.Room) *Hub {
 	h := &Hub{
-		rooms:   make(map[string]*Room),
-		npcs:    make(map[string]*NPC),
+		rooms:   make(map[string]world.Room),
+		npcs:    make(map[string]world.NPC),
 		clients: make(map[string]*Client),
 		groups:  make(map[string]*Group),
 	}
 	for _, room := range rooms {
-		h.rooms[room.id] = room
+		h.rooms[room.Name] = room
 	}
 	return h
 }

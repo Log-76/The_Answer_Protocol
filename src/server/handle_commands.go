@@ -3,7 +3,7 @@ package main
 import (
 	"strings"
 	"encoding/json"
-	"log.slog"
+	"log/slog"
 	"sort"
 )
 
@@ -66,10 +66,10 @@ func (c *Client) handleLook() {
 	}
 	sort.Strings(reply.Players)
 	for _, it := range r.items {
-		reply.Items = append(reply.Items, it.id)
+		reply.Items = append(reply.Items, it.Name)
 	}
 	for _, n := range r.npcs {
-		reply.NPCs = append(reply.NPCs, n.id)
+		reply.NPCs = append(reply.NPCs, n.Name)
 	}
 
 	data, err := json.Marshal(reply)
