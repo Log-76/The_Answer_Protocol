@@ -1,0 +1,79 @@
+<!-- type de doc (html moderne) -->
+<!DOCTYPE html>
+<!-- langue -->
+<html lang="en">
+<!-- tete de page -->
+<head>
+	<!-- type d encodage -->
+	<meta charset="UTF-8">
+	<!-- titre -->
+	<title>TAP - the_answer_protocol</title>
+	<!-- lien vers le css -->
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<!-- boite virtuel pour tout ce qui concerne la connection -->
+	<!-- id pour le script et le class pour le css -->
+	<div id="login-view" class="login-view">
+		<!-- boite interne pour def le tout le panel entier qui seras visible -->
+		<div class="panel">
+			<!-- titre de niveaux 1-->
+			<h1> ele-roux_lleriche quest</h1>
+			<!-- formulaire ou la touche Entrée est fourni directement -->
+			<form id="connect-form">
+				<!-- texte qui décrit le champ -->
+				<label id="username">Username</label>
+				<!-- zone pour ecrire du text car le type txt -->
+				 <!-- type="text" ca permet de dire que ses une zone texte -->
+				 <!-- id="username": permet au JS et au label de le retrouver -->
+				 <!-- placeholder="username": text grisser qui disparait quand on ecrit -->
+				<input type="text" id="username" name="username" placeholder="username">
+				<!-- bouton pour envoyer et pour se connecte -->
+				<button type="submit">Connect</button>
+			</form>
+			<!-- paragrphe vide qui seras remplie par le script en auto -->
+			<p id="status"></p>
+		</div>
+	</div>
+
+	<div id="game-view" class="game-view">
+		<div class="top-bar">
+			<div id="room-name" class="room-name">-</div>
+			<div class="top-bar-action">
+				<!-- le compteur de joueurs connectés -->
+				<span id="who-count">Player online: ?</span>
+				<!-- bouton qui demande la liste des joueurs -->
+				<button id="who-btn" type="button">WHO</button>
+				<!-- bouton pour quitter -->
+				<button id="quit-btn" type="button">QUIT</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="main-area">
+		<!-- aside = a cote et la il permet la colonne de gauche, -->
+		 <!-- qui contient les 3 cartes (Player, Room, Group) -->
+		<aside class="side-panel">
+			<div class="card">
+				<!-- titre de niveaux 2 -->
+				<h2>Player</h2>
+				<div class="row">
+					<span id="player-hp" style="flex:1; align-self:center;">HP: ?</span>
+					<button id="player-btn" type="button">Refesh</button>
+				</div>
+				<div class="row" style="align-items:center; margin: 10px;">
+					<h3 style="margin: 0; flex: 1;">Inventory</h3>
+					<button id="inv-btn" type="button" style="padding: 0.2rem 0.5rem;">↻</button>
+				</div>
+				<!-- ul = « unordered list » (liste à puces). Elle est vide au départ. Le JS y ajoute un <li> par élément -->
+				<ul id="inventory-list" class="item-list"></ul>
+			</div>
+		</aside>
+	</div>
+
+	<!-- script doit etre a la fin du body pour eviter 
+	 que il s excute au debut avant meme la creation des
+	 element utiliser -->
+	<script src="script.js"></script>
+</body>
