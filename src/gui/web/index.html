@@ -102,6 +102,33 @@
 				</form>
 			</div>
 		</aside>
+		<!-- balise pour regrouper un bloc de contenu qui forme un thème à part entière dans la page  -->
+		<section class="chat-area">
+			<div class="tabs">
+				<button class="tab-btn active" data-tab="chat">Chat</button>
+				<button class="tab-btn" data-tab="log">Log</button>
+			</div>
+
+			<div id="chat-tab" class="tab-panel active">
+				<!-- C'est une balise qui affiche le texte exactement comme il est écrit, -->
+				<!-- avec ses retours à la ligne et ses espaces -->
+				<pre id="chat-log" class="log-box"></pre>
+				<form id="chat-form" class="row">
+					<!-- menu déroulant : l'utilisateur choisit une option parmi une liste prédéfinie -->
+					<select id="chat-scope">
+						<option value="GLOBAL">Global</option>
+						<option value="ROOM">Room</option>
+						<option value="GROUP">Group</option>
+					</select>
+					<input type="text" id="chat-input" placeholder="Message...">
+					<button type="submit">Send</button>
+				</form>
+			</div>
+
+			<div id="log-tab" class="tab-panel">
+			<pre id="event-log" class="log-box"></pre>
+			</div>
+      </section>
 	</div>
 
 	<!-- script doit etre a la fin du body pour eviter 
