@@ -69,6 +69,38 @@
 				<!-- ul = « unordered list » (liste à puces). Elle est vide au départ. Le JS y ajoute un <li> par élément -->
 				<ul id="inventory-list" class="item-list"></ul>
 			</div>
+			<div class="card">
+				<div class="row" style="align-items: center; margin-bottom: 10px;">
+					<h2 style="margin: 0; flex: 1;">Room</h2>
+					<button id="look-btn" type="button" style="padding: 0.2rem 0.5rem;">↻</button>
+				</div>
+				<p id="room-desc"></p>
+				<p id="room-player"></p>
+				<div id="exits" class="exits"></div>
+
+				<h3 style="margin-top: 15px; margin-bottom: 5px;">Items</h3>
+          		<div id="room-items" class="entity-list" style="font-size: 0.9em; color: #ccc;">None</div>
+          
+          		<h3 style="margin-top: 15px; margin-bottom: 5px;">NPCs</h3>
+          		<div id="room-npcs" class="entity-list" style="font-size: 0.9em; color: #ccc;">None</div>
+			</div>
+
+			<div class="card">
+				<h2>Group</h2>
+				<p id="group-status">Not in a group.</p>
+				<div class="row">
+					<button id="group-create-btn" type="button">Create</button>
+					<button id="group-leave-btn" type="button">Leave</button>
+				</div>
+				<form id="group-invite-form" class="row">
+					<input type="text" id="invite-username" placeholder="username to invite">
+					<button type="submit">Invite</button>
+				</form>
+				<form id="group-join-form" class="row">
+					<input type="text" id="join-groupid" placeholder="group id (e.g. group-0)">
+					<button type="submit">Join</button>
+				</form>
+			</div>
 		</aside>
 	</div>
 
