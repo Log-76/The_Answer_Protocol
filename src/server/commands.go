@@ -31,6 +31,8 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		return true
 	case "LOOK":
 		c.handleLook()
+	case "ATTACK":
+		c.handleAttack(args)
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}

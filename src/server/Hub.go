@@ -32,7 +32,7 @@ type Room struct {
 	npcs        []world.NPC
 }
 
-func NewHub(rooms map[string]world.Room) *Hub {
+func NewHub(rooms map[string]world.Room, npcs map[string]world.NPC) *Hub {
 	h := &Hub{
 		rooms:   make(map[string]world.Room),
 		npcs:    make(map[string]world.NPC),
@@ -42,6 +42,9 @@ func NewHub(rooms map[string]world.Room) *Hub {
 	for _, room := range rooms {
 		h.rooms[room.Name] = room
 	}
+	for _, npc := range npcs {
+                h.npcs[npc.Name] = npc
+        }
 	return h
 }
 

@@ -11,7 +11,6 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	world, err := world.LoadWorld("world.yaml")
 	room := world.World.Locations["destiny_islands"]
-	println(room.Name)
 	if err != nil {
 		slog.Error("reading world.yaml failed", "err", err)
 		os.Exit(1)
@@ -23,7 +22,7 @@ func main() {
 	}
 	defer listener.Close()
 	slog.Info("server started", "port", 8080)
-	hub := NewHub(world.World.Locations)
+	hub := NewHub(world.World.Locations, world.World.Npc)
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
