@@ -1,59 +1,78 @@
 package main
 
 import (
+	"fmt"
+	"log/slog"
 	"net"
 	"sync"
 	"time"
-	"log/slog"
 	"the_answer_protocol/src/world"
-
 )
 
-type Group struct{
-	nbr	int
-}
+type Group struct{ nbr int }
 
 type Hub struct {
-	startRoom	*Room
-	rooms   map[string]world.Room
-	npcs    map[string]world.NPC
-	clients map[string]*Client
-	groups  map[string]*Group
-	mu      sync.Mutex
+	mu        sync.Mutex
+	startRoom *Room
+	rooms     map[string]*Room
+	npcs      map[string]world.NPC
+	clients   map[string]*Client
+	groups    map[string]*Group
 }
 
 type Room struct {
-	id          string
-	name        string
-	description string
-	exits       map[string]string
-	players     map[string]*Client
-	items       []world.Item
-	npcs        []world.NPC
+	Id, Name, Description string
+	Exits                 map[string]string
+	Players               map[string]*Client
+	Items                 []string
+	Npcs                  []string
 }
 
-func NewHub(rooms map[string]world.Room, npcs map[string]world.NPC) *Hub {
+func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID string) (*Hub, error) {
 	h := &Hub{
-		rooms:   make(map[string]world.Room),
-		npcs:    make(map[string]world.NPC),
+		rooms:   make(map[string]*Room),
+		npcs:    npcDefs,
 		clients: make(map[string]*Client),
 		groups:  make(map[string]*Group),
 	}
-	for _, room := range rooms {
-		h.rooms[room.Name] = room
+	for id, d := range defs {
+		r := &Room{
+			Id: id, Name: d.Name, Description: d.Description,
+			Exits:   d.Exits,
+			Players: make(map[string]*Client),
+			Items:   append([]string(nil), d.Items...),
+		}
+		for _, s := range d.Spawns {
+			if _, ok := npcDefs[s.NPCType]; !ok {
+				return nil, fmt.Errorf("room %q: unknown npc_type %q", id, s.NPCType)
+			}
+			for i := 0; i < max(1, s.Count); i++ {
+				r.Npcs = append(r.Npcs, s.NPCType)
+			}
+		}
+		h.rooms[id] = r
 	}
-	for _, npc := range npcs {
-                h.npcs[npc.Name] = npc
-        }
-	return h
+	for id, r := range h.rooms {
+		for dir, target := range r.Exits {
+			if _, ok := h.rooms[target]; !ok {
+				return nil, fmt.Errorf("room %q: exit %q -> unknown room %q", id, dir, target)
+			}
+		}
+	}
+	start, ok := h.rooms[startID]
+	if !ok {
+		return nil, fmt.Errorf("start room %q not found", startID)
+	}
+	h.startRoom = start
+	return h, nil
 }
 
-func (h *Hub) serveConn(conn net.Conn, spawning_room world.Room) {
+func (h *Hub) serveConn(conn net.Conn) {
 	defer conn.Close()
 	addr := conn.RemoteAddr().String()
 	slog.Info("client connect", "event", "conn.open", "addr", addr)
 	c := &Client{hub: h, conn: conn, send: make(chan string, 64),
-		hp: 100, done: make(chan struct{}), room: spawning_room}
+		hp: 100, done: make(chan struct{})}
 	go c.writePump()
 	c.push("OK hello proto=1")
 	c.readPump()
@@ -65,14 +84,23 @@ func (h *Hub) serveConn(conn net.Conn, spawning_room world.Room) {
 	slog.Info("client disconnected", "event", "conn.close", "addr", addr)
 }
 
+func (h *Hub) enterRoomLocked(c *Client, r *Room) {
+	for _, p := range r.Players {
+		p.push("EVT ROOM PRESENCE ENTER " + c.username)
+	}
+	r.Players[c.username] = c
+	c.room = r
+}
+
 func (h *Hub) leaveRoomLocked(c *Client) {
-	if c.room.Name == "" {
+	if c.room == nil {
 		return
-	}	
-	for _, p := range h.clients {
+	}
+	delete(c.room.Players, c.username)
+	for _, p := range c.room.Players {
 		p.push("EVT ROOM PRESENCE LEAVE " + c.username)
 	}
-	c.room.Name = ""
+	c.room = nil
 }
 
 func (h *Hub) removeClient(c *Client) {

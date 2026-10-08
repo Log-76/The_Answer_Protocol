@@ -2,7 +2,6 @@ package main
 
 import (
 	"net"
-	"the_answer_protocol/src/world"
 )
 
 type Client struct {
@@ -15,7 +14,7 @@ type Client struct {
 	hp         int
 	inventory  []string
 	quest      []string
-	room       world.Room
+	room       *Room
 }
 
 func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
@@ -33,8 +32,8 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		c.handleLook()
 	case "ATTACK":
 		c.handleAttack(args)
-	case "MOVE":
-		c.handleMove(args)
+/*	case "MOVE":
+		c.handleMove(args)*/
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}

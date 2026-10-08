@@ -7,7 +7,7 @@ RUN	:= $(GO) run
 BINDIR  := bin
 ADDR    ?= 127.0.0.1:4242
 HTTP    ?= 127.0.0.1:8080
-WORLD   ?= tap/data/world.yaml
+WORLD   ?= world.yaml
 
 # ------------------------------------------------------------
 #  Ansi Colors

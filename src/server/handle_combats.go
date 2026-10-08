@@ -7,8 +7,8 @@ import (
 
 type lookAttack struct {
 	AttackerHp	int `json:"attacker_hp"`
-	TargetHp	int `json: "target_hp"`
-	Damage		int `json: "damage"`
+	TargetHp	int `json:"target_hp"`
+	Damage		int `json:"damage"`
 	Status		string `json:"status"`
 }
 
@@ -43,20 +43,3 @@ func (c *Client) handleAttack(s_enemy string) {
         }
         c.push("OK " + string(data))
 }
-
-func (c *Client) handleMove(direction string) {
-	if direction == "" {
-		c.push("ERR 301 NO_EXIT")
-		return
-	}
-	h := c.hub
-	if h.rooms[c.room.Name].Exits[direction] {
-		delete(c.room, c)
-		c.room = h.rooms[c.room.Name].Exits[direction]
-	} else {
-		c.push("ERR 301 NO_EXIT")
-		return
-	}
-}
-
-
