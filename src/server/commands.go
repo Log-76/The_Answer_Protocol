@@ -36,6 +36,12 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		c.handleMove(args)
 	case "WHO":
 		c.handleWho()
+	case "INVENTORY":
+		c.handleInventory()
+	case "TAKE":
+		c.handleTake(args)
+	case "DROP":
+		c.handleDrop(args)
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}
