@@ -45,6 +45,22 @@ func (c *Client) handleAttack(s_enemy string) {
         c.push("OK " + string(data))
 }
 
+func (c *Client) handleTalk(arg string) {
+	npc := c.hub.npcs[arg]
+	if npc.Name == "" {
+		c.push("ERR 404 NPC_NOT_FOUND")
+		return
+	}
+	if npc.Role != "dialogue" {
+                c.push("ERR 405 CANNOT_TALK_TO_NPC")
+                return
+        }
+	for d := range npc.Dialogue {
+		c.push(npc.Dialogue[d])
+	}
+}
+
+
 func (c *Client) handleMove(direction string) {
 	direction = strings.ToLower(direction)
 	c.hub.mu.Lock()
