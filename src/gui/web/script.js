@@ -95,28 +95,89 @@ function openConnection(usermane){
 	ws= new WebSocket('ws://'+ location.host + '/ws')
 
 
+	// ws.onerror : on AFFECTE une fonction à la propriété "onerror" de la connexion.
+	// Cette fonction ne s'exécute PAS maintenant : elle attend qu'une erreur de connexion se produise.
 	ws.onerror = () => {
-		status.textContent = 'ERR 900 CONNECTION_FAILED';
-		status.classList.add('error');
-		connectButton.disabled = false;
+
+	// On écrit un message d'erreur dans le <p id="status"> de l'écran de connexion.
+	status.textContent = 'ERR 900 CONNECTION_FAILED';
+
+	// On ajoute la classe "error" : le CSS la met en rouge.
+	status.classList.add('error');
+
+	// On RÉACTIVE le bouton Connect (il avait été désactivé au clic),
+	// sinon l'utilisateur ne pourrait plus réessayer.
+	connectButton.disabled = false;
+
+	// Fin de la fonction onerror.
 	};
 
-	ws.onclose= () => {
-		clearInterval(whoPollInterval);
-		whoPollInterval = null;
-		if (!gameView.classList.contains('hidden')) {
-			gameView.classList.add('hidden');
-			loginView.classList.remove('hidden');
-			status.textContent = 'Disconnected.';
-			status.classList.remove('error');
-		}
-		connectButton.disabled = false;
+
+	// ws.onclose : fonction appelée quand la connexion se FERME
+	// (le serveur coupe, tu cliques sur QUIT, la connexion échoue au départ...).
+	ws.onclose = () => {
+
+	// On arrête la minuterie qui envoie WHO toutes les 5 secondes.
+	// Plus de connexion = inutile de continuer à envoyer.
+	clearInterval(whoPollInterval);
+
+	// On note qu'il n'y a plus de minuterie en cours.
+	whoPollInterval = null;
+
+	// classList.contains('hidden') = "l'écran de jeu a-t-il la classe hidden ?"
+	// Le "!" inverse : donc "si l'écran de jeu N'EST PAS caché", c'est-à-dire
+	// si on était en pleine partie quand la connexion s'est coupée.
+	if (!gameView.classList.contains('hidden')) {
+
+		// On cache l'écran de jeu...
+		gameView.classList.add('hidden');
+
+		// ...et on réaffiche l'écran de connexion.
+		loginView.classList.remove('hidden');
+
+		// On prévient l'utilisateur.
+		status.textContent = 'Disconnected.';
+
+		// On retire le rouge : ce n'est pas une erreur, juste une déconnexion normale.
+		status.classList.remove('error');
+
+	// Fin du if : tout ce bloc ne s'exécute que si on était en jeu.
+	}
+
+	// Dans TOUS les cas (en jeu ou non), on réactive le bouton Connect.
+	connectButton.disabled = false;
+
+	// Fin de la fonction onclose.
 	};
+
+
+	// ws.onmessage : fonction appelée à CHAQUE message reçu du serveur.
+	// "event" est un objet fourni par le navigateur, le texte reçu est dans event.data.
+	// On le passe à handleLine (le gros bloc suivant) avec le pseudo.
+	// "username" vient de la fonction openConnection(username) qui entoure ce code :
+	// la fonction fléchée s'en souvient (c'est une fermeture).
 	ws.onmessage = (event) => handleLine(event.data, username);
+
+	// Cette accolade ferme la fonction openConnection (elle ouvre plus haut, avant ws.onerror).
 }
 
+
+// send : la porte de sortie UNIQUE. Toutes les commandes du jeu passent par ici.
+// "cmd" est le texte à envoyer, par exemple "LOOK" ou "MOVE nord".
 function send(cmd) {
+
+  // Deux conditions reliées par && ("et") :
+  //  1. ws         → la variable n'est pas null (une connexion a été créée)
+  //  2. ws.readyState === WebSocket.OPEN → la connexion est réellement ouverte
+  // Si la 1re est fausse, JavaScript s'arrête là et ne lit pas la 2e
+  // (ce qui évitera une erreur "null.readyState").
   if (ws && ws.readyState === WebSocket.OPEN) {
+
+    // On envoie le texte au serveur par le WebSocket.
     ws.send(cmd);
+
+  // Fin du if : si la connexion n'est pas ouverte, on ne fait rien (pas d'erreur).
   }
+
+// Fin de la fonction send.
 }
