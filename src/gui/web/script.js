@@ -23,6 +23,10 @@ const invBtn = document.getElementById('inv-btn');
 const questsList = document.getElementById('quests-list');
 const questsBtn = document.getElementById('quests-btn');
 
+// statusBtn : l'élément sur lequel on écoute.
+// addEventListener : « préviens-moi quand il se passe quelque chose ».
+// 'click' : l'événement surveillé (clic de souris).
+// () => send('STATUS') : la fonction à exécuter à chaque clic
 if (statusBtn) statusBtn.addEventListener('click', () => send('STATUS'));
 if (invBtn) invBtn.addEventListener('click', () => send('INVENTORY'));
 if (questsBtn) questsBtn.addEventListener('click', () => send('QUESTS'));
@@ -32,3 +36,17 @@ const whoCount = document.getElementById('who-count');
 const groupStatus = document.getElementById('group-status');
 const chatLog = document.getElementById('chat-log');
 const eventLog = document.getElementById('event-log');
+
+// recupere tout les element avec tab-btn
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+//   regarde si il y a une action ou pas
+  btn.addEventListener('click', () => {
+	// recuper tout les element d un fenetre et la non active pariel pour les boutton
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+	// active tout les btn
+    btn.classList.add('active');
+	// active tout les element sur la nouvelle fenetre
+    document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
+  });
+});
