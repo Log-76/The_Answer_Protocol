@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 	"log/slog"
 )
 
@@ -42,4 +43,20 @@ func (c *Client) handleAttack(s_enemy string) {
                 return
         }
         c.push("OK " + string(data))
+}
+
+func (c *Client) handleMove(direction string) {
+	direction = strings.ToLower(direction)
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	old_room := c.room.Name
+	target, ok := c.room.Exits[direction]
+	if !ok {
+		c.push("ERR 301 NO_EXIT")
+		return
+	}
+	c.hub.leaveRoomLocked(c)
+	c.hub.enterRoomLocked(c, c.hub.rooms[target])
+	slog.Info("changed room", "event", "world.move", "player", c.username, "from", old_room, "to", target)
+	c.push("OK room=" + target)
 }
