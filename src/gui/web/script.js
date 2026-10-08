@@ -64,6 +64,8 @@ function sendWho(silent){
 	send("WHO")
 }
 
+// Par défaut, envoyer un formulaire recharge la page. Ça détruirait tout notre état (la connexion WebSocket n'existerait même plus)
+// prenventdefault empeche se comportement et on le gere manuellement
 document.getElementById('connect-form').addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -83,6 +85,13 @@ document.getElementById('connect-form').addEventListener('submit', (event) => {
 })
 
 function openConnection(usermane){
+	// C'est quoi un WebSocket ?
+	// Une requête web normale (HTTP) fonctionne ainsi : le navigateur demande, le serveur répond, fin.
+	// Le serveur ne peut jamais parler le premier.
+	// Un WebSocket est une connexion qui reste ouverte dans les deux sens
+	// 'ws://' : le protocole WebSocket (comme http://).
+	// location.host : l'adresse de la page actuelle, par exemple localhost:8080. Le navigateur la fournit.
+	// '/ws' : le chemin sur le serveur où il écoute les WebSocket
 	ws= new WebSocket('ws://'+ location.host + '/ws')
 
 	ws.onclose= () => {
