@@ -37,6 +37,7 @@ const groupStatus = document.getElementById('group-status');
 const chatLog = document.getElementById('chat-log');
 const eventLog = document.getElementById('event-log');
 
+// ---- tab ----
 // recupere tout les element avec tab-btn
 document.querySelectorAll('.tab-btn').forEach((btn) => {
 //   regarde si il y a une action ou pas
@@ -50,3 +51,35 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
   });
 });
+
+// ---- connection ----
+// let sert à créer une variable dont la valeur pourra changer plus tard.
+let ws= null // permet d avoir une variable websocket qui pourra etre modif plus tard
+let myGroupId= ''
+let whoPollInterval = null;
+let whoQueue = [];
+
+function sendWho(silent){
+	whoQueue.push(silent)
+	send("WHO")
+}
+
+document.getElementById('connect-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const username = usernameInput.value.trim();
+//   verif d erreur en cas usermane vide
+  if (username === '') {
+    status.textContent = 'Username is required.';
+    status.classList.add('error');
+    return;
+  }
+//   si tout ce passe bien on retire l erreur et on connecte
+// le joueur et disactive le bouton connection car on est deja connecter
+  status.classList.remove('error');
+  status.textContent = 'connecting...';
+  connectButton.disabled= true;
+  openConnection(username)
+})
+
+
