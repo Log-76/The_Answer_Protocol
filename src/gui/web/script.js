@@ -82,4 +82,18 @@ document.getElementById('connect-form').addEventListener('submit', (event) => {
   openConnection(username)
 })
 
+function openConnection(usermane){
+	ws= new WebSocket('ws://'+ location.host + '/ws')
 
+	ws.onclose= () => {
+		clearInterval(whoPollInterval);
+		whoPollInterval = null;
+		if (!gameView.classList.contains('hidden')) {
+			gameView.classList.add('hidden');
+			loginView.classList.remove('hidden');
+			status.textContent = 'Disconnected.';
+			status.classList.remove('error');
+		}
+		connectButton.disabled = false;
+	};
+}
