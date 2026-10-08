@@ -94,6 +94,13 @@ function openConnection(usermane){
 	// '/ws' : le chemin sur le serveur où il écoute les WebSocket
 	ws= new WebSocket('ws://'+ location.host + '/ws')
 
+
+	ws.onerror = () => {
+		status.textContent = 'ERR 900 CONNECTION_FAILED';
+		status.classList.add('error');
+		connectButton.disabled = false;
+	};
+
 	ws.onclose= () => {
 		clearInterval(whoPollInterval);
 		whoPollInterval = null;
@@ -105,4 +112,11 @@ function openConnection(usermane){
 		}
 		connectButton.disabled = false;
 	};
+	ws.onmessage = (event) => handleLine(event.data, username);
+}
+
+function send(cmd) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(cmd);
+  }
 }
