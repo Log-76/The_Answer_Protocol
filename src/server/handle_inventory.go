@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"slices"
+	"strings"
 )
 
 func (c *Client) handleInventory() {
@@ -28,34 +29,39 @@ func removeOne(list []string, id string) ([]string, bool) {
 	return slices.Delete(list, i, i+1), true
 }
 
-func (c *Client) handleTake(item string) {
-	r := c.room
-	if r == nil {
-		c.push("ERR 500 NOT_IN_ROOM")
-		return
+func (h *Hub) resolveItem(query string, candidates []string) (string, bool) {
+	for _, id := range candidates {
+		if strings.EqualFold(id, query) || strings.EqualFold(h.items[id].Name, query) {
+			return id, true
+		}
 	}
-	new_items, err := removeOne(r.Items, item)
-	if err == false {
+	return "", false
+}
+
+func (c *Client) handleTake(query string) {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	id, ok := c.hub.resolveItem(query, c.room.Items)
+	if !ok || !c.hub.items[id].Obtainable {
 		c.push("ERR 404 ITEM_NOT_FOUND")
 		return
 	}
-	c.inventory = append(c.inventory, item)
-	r.Items = new_items
-	c.push("OK taken=" + item)
+	c.room.Items, _ = removeOne(c.room.Items, id)
+	c.inventory = append(c.inventory, id)
+	slog.Info("item taken", "event", "world.take", "player", c.username, "item", id, "room", c.room.Id)
+	c.push("OK taken=" + id)
 }
 
 func (c *Client) handleDrop(item string) {
-	r := c.room
-	if r == nil {
-		c.push("ERR 500 NOT_IN_ROOM")
-		return
-	}
-	new_item, err := removeOne(c.inventory, item)
-	if err == false {
-		c.push("ERR 404 ITEM_NOT_IN_INVENTORY")
-		return
-	}
-	r.Items = append(r.Items, item)
-	c.inventory = new_item
-	c.push("OK dropped=" + item)
+	c.hub.mu.Lock()
+        defer c.hub.mu.Unlock()
+        id, ok := c.hub.resolveItem(item, c.inventory)
+        if !ok  {
+                c.push("ERR 404 ITEM_NOT_IN_INVENTORY")
+                return
+        }
+	c.inventory, _ = removeOne(c.inventory, id)
+	c.room.Items = append(c.room.Items, id)
+        slog.Info("item dropped", "event", "world.drop", "player", c.username, "item", id, "room", c.room.Id)
+        c.push("OK dropped=" + id)
 }

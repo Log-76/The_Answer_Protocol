@@ -14,8 +14,8 @@ type lookAttack struct {
 }
 
 type lookStatus struct {
-	Hp		int `json: "hp"`
-	MaxHp		int `json: "max_hp"`
+	Hp		int `json:"hp"`
+	MaxHp		int `json:"max_hp"`
 	Status		string `json:"status"`
 }
 

@@ -4,16 +4,23 @@ import (
 	"net"
 )
 
+type Progress struct {
+	Status string
+	Kills int
+}
+
+type Log map[string]*Progress
+
 type Client struct {
 	hub        *Hub
 	conn       net.Conn
 	username   string
-	group_name string
+	group	   *Group
 	send       chan string
 	done       chan struct{}
 	hp         int
 	inventory  []string
-	quest      []string
+	quest      *Log
 	room       *Room
 }
 
@@ -46,6 +53,8 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		c.handleTalk(args)
 	case "STATUS":
 		c.handleStatus()
+	case "GROUP":
+		c.handleGroup(args)
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}

@@ -9,15 +9,15 @@ import (
 	"the_answer_protocol/src/world"
 )
 
-type Group struct{ nbr int }
-
 type Hub struct {
 	mu        sync.Mutex
 	startRoom *Room
 	rooms     map[string]*Room
 	npcs      map[string]world.NPC
+	items     map[string]world.Item
 	clients   map[string]*Client
 	groups    map[string]*Group
+	nextGroup int
 }
 
 type Room struct {
@@ -28,10 +28,11 @@ type Room struct {
 	Npcs                  []string
 }
 
-func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID string) (*Hub, error) {
+func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID string, itemDefs map[string]world.Item) (*Hub, error) {
 	h := &Hub{
 		rooms:   make(map[string]*Room),
 		npcs:    npcDefs,
+		items:   itemDefs,
 		clients: make(map[string]*Client),
 		groups:  make(map[string]*Group),
 	}
@@ -109,6 +110,10 @@ func (h *Hub) removeClient(c *Client) {
 	if h.clients[c.username] == c {
 		delete(h.clients, c.username)
 		h.leaveRoomLocked(c)
+	}
+	h.leaveGroupLocked(c)
+	for _, g := range h.groups {
+		delete(g.invited, c.username)
 	}
 	close(c.send)
 }
