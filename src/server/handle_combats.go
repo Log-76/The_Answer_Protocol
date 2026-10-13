@@ -13,6 +13,27 @@ type lookAttack struct {
 	Status		string `json:"status"`
 }
 
+type lookStatus struct {
+	Hp		int `json: "hp"`
+	MaxHp		int `json: "max_hp"`
+	Status		string `json:"status"`
+}
+
+func (c *Client) handleStatus() {
+	status  := "healthy"
+	if c.hp <= 0 {
+		status = "dead"
+	}
+	reply := lookStatus{Hp: c.hp, MaxHp: 100, Status: status}
+	data, err := json.Marshal(reply)
+	if err != nil {
+                slog.Error("marshal failed", "event", "look.marshal", "err", err)
+                c.push("ERR 500 INTERNAL")
+                return
+        }
+	c.push("OK " + string(data))
+}
+
 func (c *Client) handleAttack(s_enemy string) {
 	enemy := c.hub.npcs[s_enemy]
 	if enemy.Name == "" {

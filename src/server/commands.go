@@ -44,6 +44,8 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		c.handleDrop(args)
 	case "TALK":
 		c.handleTalk(args)
+	case "STATUS":
+		c.handleStatus()
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}
