@@ -2,8 +2,8 @@ package main
 
 import (
 	"bufio"
-	"log/slog"
 	"fmt"
+	"log/slog"
 	"strings"
 )
 
@@ -25,10 +25,10 @@ func (c *Client) readPump() {
 		slog.Warn("read error", "event", "conn.read_error",
 			"addr", c.conn.RemoteAddr().String(), "err", err)
 		c.push("ERR 104 LINE_TOO_LONG")
-	 } else {
-		 slog.Info("connection read ended", "event", "conn.read_end",
-		 "addr", c.conn.RemoteAddr().String(), "err", err)
-		}
+	} else {
+		slog.Info("connection read ended", "event", "conn.read_end",
+			"addr", c.conn.RemoteAddr().String(), "err", err)
+	}
 }
 
 func (c *Client) writePump() {

@@ -6,22 +6,22 @@ import (
 
 type Progress struct {
 	Status string
-	Kills int
+	Kills  int
 }
 
 type Log map[string]*Progress
 
 type Client struct {
-	hub        *Hub
-	conn       net.Conn
-	username   string
-	group	   *Group
-	send       chan string
-	done       chan struct{}
-	hp         int
-	inventory  []string
-	quest      *Log
-	room       *Room
+	hub       *Hub
+	conn      net.Conn
+	username  string
+	group     *Group
+	send      chan string
+	done      chan struct{}
+	hp        int
+	inventory []string
+	quest     *Log
+	room      *Room
 }
 
 func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {

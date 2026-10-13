@@ -54,14 +54,14 @@ func (c *Client) handleTake(query string) {
 
 func (c *Client) handleDrop(item string) {
 	c.hub.mu.Lock()
-        defer c.hub.mu.Unlock()
-        id, ok := c.hub.resolveItem(item, c.inventory)
-        if !ok  {
-                c.push("ERR 404 ITEM_NOT_IN_INVENTORY")
-                return
-        }
+	defer c.hub.mu.Unlock()
+	id, ok := c.hub.resolveItem(item, c.inventory)
+	if !ok {
+		c.push("ERR 404 ITEM_NOT_IN_INVENTORY")
+		return
+	}
 	c.inventory, _ = removeOne(c.inventory, id)
 	c.room.Items = append(c.room.Items, id)
-        slog.Info("item dropped", "event", "world.drop", "player", c.username, "item", id, "room", c.room.Id)
-        c.push("OK dropped=" + id)
+	slog.Info("item dropped", "event", "world.drop", "player", c.username, "item", id, "room", c.room.Id)
+	c.push("OK dropped=" + id)
 }

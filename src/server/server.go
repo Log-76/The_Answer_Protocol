@@ -1,11 +1,11 @@
 package main
 
 import (
+	"flag"
 	"log/slog"
 	"net"
-	"the_answer_protocol/src/world"
 	"os"
-	"flag"
+	"the_answer_protocol/src/world"
 )
 
 func main() {

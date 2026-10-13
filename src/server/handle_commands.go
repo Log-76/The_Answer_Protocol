@@ -1,11 +1,11 @@
 package main
 
 import (
-	"strings"
 	"encoding/json"
 	"log/slog"
-	"strconv"
 	"sort"
+	"strconv"
+	"strings"
 )
 
 type roomView struct {
@@ -19,7 +19,7 @@ type lookReply struct {
 	Room    roomView `json:"room"`
 	Items   []string `json:"items"`
 	Players []string `json:"players"`
-	NPCs	[]string `json:"npcs"`
+	NPCs    []string `json:"npcs"`
 }
 
 func (c *Client) handleConnection(username string) {
@@ -56,7 +56,7 @@ func (c *Client) handleLook() {
 		return
 	}
 	reply := lookReply{
-		Room: roomView{ID: r.Id, Name: r.Name, Description: r.Description, Exits: r.Exits},
+		Room:    roomView{ID: r.Id, Name: r.Name, Description: r.Description, Exits: r.Exits},
 		Items:   append([]string{}, r.Items...),
 		Players: []string{},
 		NPCs:    append([]string{}, r.Npcs...),
