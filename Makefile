@@ -5,7 +5,7 @@
 GO      ?= go
 RUN	:= $(GO) run
 BINDIR  := bin
-ADDR    ?= 127.0.0.1:4242
+ADDR    ?= 127.0.0.1:8081
 HTTP    ?= 127.0.0.1:8080
 WORLD   ?= world.yaml
 

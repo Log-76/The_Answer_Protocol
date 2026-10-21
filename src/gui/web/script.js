@@ -1,6 +1,6 @@
 // il recupere l element grace a sont id definie dans index.html
-const loginview = document.getElementById("login-view")
-const gameview = document.getElementById("game-view")
+const loginView = document.getElementById("login-view")
+const gameView = document.getElementById("game-view")
 const usernameInput = document.getElementById("username")
 // getElementById ne sait chercher que par id. querySelector est plus puissant :
 // il accepte n'importe quel sélecteur CSS,
@@ -84,7 +84,7 @@ document.getElementById('connect-form').addEventListener('submit', (event) => {
   openConnection(username)
 })
 
-function openConnection(usermane){
+function openConnection(username){
 	// C'est quoi un WebSocket ?
 	// Une requête web normale (HTTP) fonctionne ainsi : le navigateur demande, le serveur répond, fin.
 	// Le serveur ne peut jamais parler le premier.
@@ -191,6 +191,8 @@ function send(cmd) {
 // (sinon la ligne continuerait dans tous les tests suivants).
 // =====================================================================
 function handleLine(line, username) {
+	  console.log('REÇU:', JSON.stringify(line));
+
  
   // --- Poignée de main : le serveur dit bonjour ---
   // "===" = égalité stricte : la ligne doit être EXACTEMENT ce texte.

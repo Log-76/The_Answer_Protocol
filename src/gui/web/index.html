@@ -23,7 +23,7 @@
 			<!-- formulaire ou la touche Entrée est fourni directement -->
 			<form id="connect-form">
 				<!-- texte qui décrit le champ -->
-				<label id="username">Username</label>
+				<label for="username">Username</label>
 				<!-- zone pour ecrire du text car le type txt -->
 				 <!-- type="text" ca permet de dire que ses une zone texte -->
 				 <!-- id="username": permet au JS et au label de le retrouver -->
@@ -37,10 +37,10 @@
 		</div>
 	</div>
 
-	<div id="game-view" class="game-view">
+	<div id="game-view" class="game-view hidden">
 		<div class="top-bar">
 			<div id="room-name" class="room-name">-</div>
-			<div class="top-bar-action">
+			<div class="top-bar-actions">
 				<!-- le compteur de joueurs connectés -->
 				<span id="who-count">Player online: ?</span>
 				<!-- bouton qui demande la liste des joueurs -->
@@ -49,7 +49,6 @@
 				<button id="quit-btn" type="button">QUIT</button>
 			</div>
 		</div>
-	</div>
 
 	<div class="main-area">
 		<!-- aside = a cote et la il permet la colonne de gauche, -->
@@ -60,7 +59,7 @@
 				<h2>Player</h2>
 				<div class="row">
 					<span id="player-hp" style="flex:1; align-self:center;">HP: ?</span>
-					<button id="player-btn" type="button">Refesh</button>
+					<button id="status-btn" type="button">Refesh</button>
 				</div>
 				<div class="row" style="align-items:center; margin: 10px;">
 					<h3 style="margin: 0; flex: 1;">Inventory</h3>
@@ -75,7 +74,7 @@
 					<button id="look-btn" type="button" style="padding: 0.2rem 0.5rem;">↻</button>
 				</div>
 				<p id="room-desc"></p>
-				<p id="room-player"></p>
+				<p id="room-players"></p>
 				<div id="exits" class="exits"></div>
 
 				<h3 style="margin-top: 15px; margin-bottom: 5px;">Items</h3>
@@ -134,5 +133,7 @@
 	<!-- script doit etre a la fin du body pour eviter 
 	 que il s excute au debut avant meme la creation des
 	 element utiliser -->
+	</div>
 	<script src="script.js"></script>
 </body>
+
