@@ -640,5 +640,3 @@ document.getElementById('group-join-form').addEventListener('submit', (event) =>
 document.getElementById('who-btn').addEventListener('click', () => sendWho(false));
 // QUIT : le serveur répond "OK bye", ce qui déclenche ws.close()
 document.getElementById('quit-btn').addEventListener('click', () => send('QUIT'));
- 
-Claude a terminé sa réponse.
