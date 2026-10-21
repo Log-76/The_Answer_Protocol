@@ -16,11 +16,12 @@ type Client struct {
 	conn      net.Conn
 	username  string
 	group     *Group
+	chat	  chatLimiter
 	send      chan string
 	done      chan struct{}
 	hp        int
 	inventory []string
-	quest     *Log
+	quest     Log
 	room      *Room
 }
 
@@ -55,6 +56,12 @@ func (c *Client) handleCommand(cmd string, args string) (shouldClose bool) {
 		c.handleStatus()
 	case "GROUP":
 		c.handleGroup(args)
+	case "QUEST":
+		c.handleQuest(args)
+	case "QUESTS":
+		c.handleQuests()
+	case "CHAT":
+		c.handleChat(args)
 	default:
 		c.push("ERR 102 UNKNOWN_COMMAND")
 	}

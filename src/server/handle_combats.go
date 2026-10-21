@@ -4,7 +4,14 @@ import (
 	"encoding/json"
 	"log/slog"
 	"math/rand/v2"
+	"time"
+	"fmt"
 	"strings"
+)
+
+const (
+	playerRespawnHP = 50
+	playerDamage    = 15
 )
 
 type lookAttack struct {
@@ -35,34 +42,62 @@ func (c *Client) handleStatus() {
 	c.push("OK " + string(data))
 }
 
-func (c *Client) handleAttack(s_enemy string) {
-	c.hub.mu.Lock()
-	defer c.hub.mu.Unlock()
-	enemy := c.hub.npcs[s_enemy]
-	if enemy.Name == "" {
+func (c *Client) handleAttack(query string) {
+	if query == "" {
+		c.push("ERR 103 INVALID_ARGUMENTS")
+		return
+	}
+	h := c.hub
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	n := h.findNPC(query, c.room)
+	if n == nil {
 		c.push("ERR 404 NPC_NOT_FOUND")
 		return
 	}
-	if enemy.Role != "enemy" {
+	def := h.npcs[n.ID]
+	if def.Role != "enemy" {
 		c.push("ERR 405 NPC_NOT_HOSTILE")
 		return
 	}
-	if enemy.Stats.HP <= 0 {
-		c.push("ERR 406 ENEMY_ALREADY_DEAD")
+	if n.Dead {
+		c.push("ERR 410 ENEMY_ALREADY_DEAD")
 		return
 	}
-	damage := 15
-	enemy.Stats.HP -= damage
-	new_status := "combat"
-	if enemy.Stats.HP <= 0 {
-		new_status = "finished"
+	room := c.room
+	status := "combat"
+	n.HP -= playerDamage
+	if n.HP <= 0 {
+		n.HP = 0
+		n.Dead = true
+		n.RespawnAt = time.Now().Add(npcRespawnDelay)
+		status = "finished"
+		slog.Info("npc killed", "event", "world.npc_killed", "player", c.username, "npc", n.ID, "room", room.Id)
+		c.questOnKillLocked(n.ID)
+	} else {
+		c.hp -= def.Stats.Damage
+		if c.hp <= 0 {
+			status = "defeated"
+		}
 	}
-	c.hub.npcs[s_enemy] = enemy
-	c.hp -= enemy.Stats.Damage
-	reply := lookAttack{AttackerHp: c.hp, TargetHp: enemy.Stats.HP, Damage: damage, Status: new_status}
+	ev := fmt.Sprintf("EVT ROOM COMBAT %s %s %d %d %s", c.username, n.ID, playerDamage, n.HP, status)
+	for name, p := range room.Players {
+		if name != c.username {
+			p.push(ev)
+		}
+	}
+	if status == "defeated" {
+		slog.Info("player defeated", "event", "world.player_defeated", "player", c.username, "npc", n.ID, "room", room.Id)
+		h.leaveRoomLocked(c)
+		c.hp = playerRespawnHP
+		h.enterRoomLocked(c, h.startRoom)
+	}
+	slog.Info("combat round", "event", "world.combat", "player", c.username, "npc", n.ID,
+		"damage", playerDamage, "npc_hp", n.HP, "player_hp", c.hp, "status", status)
+	reply := lookAttack{AttackerHp: c.hp, TargetHp: n.HP, Damage: playerDamage, Status: status}
 	data, err := json.Marshal(reply)
 	if err != nil {
-		slog.Error("marshal failed", "event", "look.marshal", "err", err)
+		slog.Error("marshal failed", "event", "attack.marshal", "err", err)
 		c.push("ERR 500 INTERNAL")
 		return
 	}
@@ -85,21 +120,23 @@ func (c *Client) handleTalk(query string) {
 	}
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
-	id, ok := c.hub.resolveNPC(query, c.room.Npcs)
-	if !ok {
+
+	n := c.hub.findNPC(query, c.room)
+	if n == nil || n.Dead {
 		c.push("ERR 404 NPC_NOT_FOUND")
 		return
 	}
-	npc := c.hub.npcs[id]
-	if len(npc.Dialogue) == 0 {
+	dialogue := c.hub.npcs[n.ID].Dialogue
+	if len(dialogue) == 0 {
 		c.push("ERR 409 NPC_CANNOT_TALK")
 		return
 	}
-	line := npc.Dialogue[rand.IntN(len(npc.Dialogue))]
+	line := dialogue[rand.IntN(len(dialogue))]
 	line = strings.Join(strings.Fields(line), " ")
-	slog.Info("npc talk", "event", "world.talk", "player", c.username, "npc", id, "room", c.room.Id)
+	slog.Info("npc talk", "event", "world.talk", "player", c.username, "npc", n.ID, "room", c.room.Id)
 	c.push("OK " + line)
 }
+
 
 func (c *Client) handleMove(direction string) {
 	direction = strings.ToLower(direction)

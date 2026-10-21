@@ -65,11 +65,11 @@ server:
 
 cli:
 	@$(ECHO) ">>> $(YELLOW)Building TAP CLI client...$(RESET)"
-	$(GO) build -o $(BINDIR)/tap-cli ./tap/src/cmd/cli
+	$(GO) build -o $(BINDIR)/tap-cli ./src/cli
 
 gui:
 	@$(ECHO) ">>> $(YELLOW)Building TAP GUI client...$(RESET)"
-	$(GO) build -o $(BINDIR)/tap-gui ./tap/src/cmd/gui
+	$(GO) build -o $(BINDIR)/tap-gui ./src/gui
 
 # ------------------------------------------------------------
 #  run-server — build and run the server

@@ -16,10 +16,8 @@ type Group struct {
 func (c *Client) handleGroup(args string) {
 	sub, rest, _ := strings.Cut(args, " ")
 	rest = strings.TrimSpace(rest)
-
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
-
 	switch strings.ToUpper(sub) {
 	case "CREATE":
 		c.groupCreateLocked()

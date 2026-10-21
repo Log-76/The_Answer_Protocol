@@ -59,10 +59,16 @@ func (c *Client) handleLook() {
 		Room:    roomView{ID: r.Id, Name: r.Name, Description: r.Description, Exits: r.Exits},
 		Items:   append([]string{}, r.Items...),
 		Players: []string{},
-		NPCs:    append([]string{}, r.Npcs...),
+		NPCs: []string{},
 	}
 	for name := range r.Players {
 		reply.Players = append(reply.Players, name)
+	}
+	for _, n := range r.Npcs {
+		c.hub.refreshNPC(n)
+		if !n.Dead {
+			reply.NPCs = append(reply.NPCs, n.ID)
+		}
 	}
 	sort.Strings(reply.Players)
 	data, err := json.Marshal(reply)

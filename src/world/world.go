@@ -5,13 +5,16 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type Quest struct{
-        Name string `yaml:"name"`
-        Description string `yaml:"description"`
-        Goal string `yaml:"goal"`
-        Type string `yaml:"type"`
-        Target string `yaml:"target"`
-        Reward string `yaml:"reward"`
+type Quest struct {
+	Name        string `yaml:"name"`
+	Description string `yaml:"description"`
+	Goal        string `yaml:"goal"`
+	Type        string `yaml:"type"`
+	Target      string `yaml:"target"`
+	Reward      string `yaml:"reward"`
+	Count       int    `yaml:"count"`
+	RewardItem  string `yaml:"reward_item"`
+	RewardHeal  bool   `yaml:"reward_heal"`
 }
 
 type Item struct{

@@ -4,10 +4,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"strings"
 	"sync"
 	"the_answer_protocol/src/world"
 	"time"
 )
+
+var npcRespawnDelay = 30 * time.Second
 
 type Hub struct {
 	mu        sync.Mutex
@@ -16,8 +19,16 @@ type Hub struct {
 	npcs      map[string]world.NPC
 	items     map[string]world.Item
 	clients   map[string]*Client
+	quests    map[string]world.Quest
 	groups    map[string]*Group
 	nextGroup int
+}
+
+type NPCInstance struct {
+	ID        string
+	HP        int
+	Dead      bool
+	RespawnAt time.Time
 }
 
 type Room struct {
@@ -25,14 +36,15 @@ type Room struct {
 	Exits                 map[string]string
 	Players               map[string]*Client
 	Items                 []string
-	Npcs                  []string
+	Npcs                  []*NPCInstance
 }
 
-func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID string, itemDefs map[string]world.Item) (*Hub, error) {
+func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID string, itemDefs map[string]world.Item, questDefs map[string]world.Quest) (*Hub, error) {
 	h := &Hub{
 		rooms:   make(map[string]*Room),
 		npcs:    npcDefs,
 		items:   itemDefs,
+		quests:	 questDefs,
 		clients: make(map[string]*Client),
 		groups:  make(map[string]*Group),
 	}
@@ -48,8 +60,9 @@ func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID st
 				return nil, fmt.Errorf("room %q: unknown npc_type %q", id, s.NPCType)
 			}
 			for i := 0; i < max(1, s.Count); i++ {
-				r.Npcs = append(r.Npcs, s.NPCType)
-			}
+				r.Npcs = append(r.Npcs, &NPCInstance{ID: s.NPCType, HP: npcDefs[s.NPCType].Stats.HP})
+        		}
+
 		}
 		h.rooms[id] = r
 	}
@@ -65,6 +78,9 @@ func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID st
 		return nil, fmt.Errorf("start room %q not found", startID)
 	}
 	h.startRoom = start
+	if err := h.validateQuests(); err != nil {
+		return nil, err
+	}
 	return h, nil
 }
 
@@ -116,4 +132,28 @@ func (h *Hub) removeClient(c *Client) {
 		delete(g.invited, c.username)
 	}
 	close(c.send)
+}
+
+func (h *Hub) refreshNPC(n *NPCInstance) {
+	if n.Dead && time.Now().After(n.RespawnAt) {
+		n.Dead = false
+		n.HP = h.npcs[n.ID].Stats.HP
+	}
+}
+
+func (h *Hub) findNPC(query string, r *Room) *NPCInstance {
+	var dead *NPCInstance
+	for _, n := range r.Npcs {
+		if !strings.EqualFold(n.ID, query) && !strings.EqualFold(h.npcs[n.ID].Name, query) {
+			continue
+		}
+		h.refreshNPC(n)
+		if !n.Dead {
+			return n
+		}
+		if dead == nil {
+			dead = n
+		}
+	}
+	return dead
 }

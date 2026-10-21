@@ -26,7 +26,7 @@ func main() {
 	}
 	defer listener.Close()
 	slog.Info("server started", "port", *addr)
-	hub, err := NewHub(w.World.Locations, w.World.Npc, *startRoom, w.World.Items)
+	hub, err := NewHub(w.World.Locations, w.World.Npc, *startRoom, w.World.Items, w.World.Quest)
 	if err != nil {
 		slog.Error("Hub initialization failed", "err", err)
 		os.Exit(1)
