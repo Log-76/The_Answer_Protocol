@@ -83,10 +83,5 @@ func (c *Client) handleLook() {
 func (c *Client) handleWho() {
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
-	r := c.room
-	if r == nil {
-		c.push("ERR 500 NOT_IN_ROOM")
-		return
-	}
-	c.push("OK players=" + strconv.Itoa(len(r.Players)))
+	c.push("OK players=" + strconv.Itoa(len(c.hub.clients)))
 }
