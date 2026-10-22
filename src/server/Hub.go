@@ -44,7 +44,7 @@ func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID st
 		rooms:   make(map[string]*Room),
 		npcs:    npcDefs,
 		items:   itemDefs,
-		quests:	 questDefs,
+		quests:  questDefs,
 		clients: make(map[string]*Client),
 		groups:  make(map[string]*Group),
 	}
@@ -61,7 +61,7 @@ func NewHub(defs map[string]world.Room, npcDefs map[string]world.NPC, startID st
 			}
 			for i := 0; i < max(1, s.Count); i++ {
 				r.Npcs = append(r.Npcs, &NPCInstance{ID: s.NPCType, HP: npcDefs[s.NPCType].Stats.HP})
-        		}
+			}
 
 		}
 		h.rooms[id] = r

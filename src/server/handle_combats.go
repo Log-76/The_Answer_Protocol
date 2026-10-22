@@ -2,11 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"math/rand/v2"
-	"time"
-	"fmt"
 	"strings"
+	"time"
 )
 
 const (
@@ -136,7 +136,6 @@ func (c *Client) handleTalk(query string) {
 	slog.Info("npc talk", "event", "world.talk", "player", c.username, "npc", n.ID, "room", c.room.Id)
 	c.push("OK " + line)
 }
-
 
 func (c *Client) handleMove(direction string) {
 	direction = strings.ToLower(direction)

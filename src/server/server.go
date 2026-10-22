@@ -12,7 +12,7 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	addr := flag.String("addr", ":8080", "TCP listen address")
 	worldPath := flag.String("world", "data/world.yaml", "path to the world file")
-	startRoom := flag.String("start", "destiny_islands", "id of the spawn room")
+	startRoom := flag.String("start", "main_hall", "id of the spawn room")
 	flag.Parse()
 	w, err := world.LoadWorld(*worldPath)
 	if err != nil {

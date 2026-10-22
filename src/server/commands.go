@@ -16,7 +16,7 @@ type Client struct {
 	conn      net.Conn
 	username  string
 	group     *Group
-	chat	  chatLimiter
+	chat      chatLimiter
 	send      chan string
 	done      chan struct{}
 	hp        int

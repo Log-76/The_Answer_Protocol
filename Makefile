@@ -101,7 +101,7 @@ run-client-gui: gui
 
 lint: vet
 	@$(ECHO) ">>> $(YELLOW)Checking gofmt compliance...$(RESET)"
-	@unformatted=$$(gofmt -l tap/src/cmd tap/src/internal); \
+	@unformatted=$$(gofmt -l src/); \
 	if [ -n "$$unformatted" ]; then \
 		$(ECHO) ">>> $(YELLOW)needs gofmt:$(RESET)"; \
 		echo "$$unformatted"; \
@@ -124,7 +124,7 @@ fmt:
 
 vet:
 	@$(ECHO) ">>> $(YELLOW)Running go vet...$(RESET)"
-	$(GO) vet ./tap/...
+	$(GO) vet ./src/...
 	@$(ECHO) ">>> $(CYAN)go vet completed.$(RESET)"
 
 # ------------------------------------------------------------

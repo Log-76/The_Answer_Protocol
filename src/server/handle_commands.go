@@ -59,7 +59,7 @@ func (c *Client) handleLook() {
 		Room:    roomView{ID: r.Id, Name: r.Name, Description: r.Description, Exits: r.Exits},
 		Items:   append([]string{}, r.Items...),
 		Players: []string{},
-		NPCs: []string{},
+		NPCs:    []string{},
 	}
 	for name := range r.Players {
 		reply.Players = append(reply.Players, name)
