@@ -1,0 +1,163 @@
+world:
+  locations:
+    main_hall:
+      name: "Spencer Mansion - Main Hall"
+      description: "A grand entrance hall with a sweeping double staircase. A grandfather clock ticks somewhere in the dark, and the air smells of dust and something worse."
+      exits:
+        east: "dining_room"
+        south: "west_wing"
+        north: "hidden_basement"
+      spawns:
+        - npc_type: "rebecca_chambers"
+          count: 1
+        - npc_type: "zombie"
+          count: 1
+      items: ["first_aid_spray"]
+
+    hidden_basement:
+      name: "Hidden Basement"
+      description: "A cramped stone cellar behind a false wall. A faded floor plan is pinned to the bricks, and a battered storage box waits in the corner."
+      exits:
+        south: "main_hall"
+      spawns:
+        - npc_type: "item_box"
+          count: 1
+
+    dining_room:
+      name: "Dining Room"
+      description: "A long table still set for a dinner that never ended. A fireplace crackles faintly, though nobody has lit it in years."
+      exits:
+        west: "main_hall"
+        east: "art_gallery"
+      spawns:
+        - npc_type: "barry_burton"
+          count: 1
+      items: ["combat_knife"]
+
+    art_gallery:
+      name: "Art Gallery"
+      description: "Portraits of the Spencer family stare down from the walls, their painted eyes following you. One frame hangs crooked, as if it was moved in a hurry."
+      exits:
+        west: "dining_room"
+        south: "laboratory"
+
+    laboratory:
+      name: "Underground Laboratory"
+      description: "A sterile arena of steel and glass tubes, stained and shattered. Whatever was grown here was never meant to leave."
+      exits:
+        north: "art_gallery"
+        south: "greenhouse"
+      spawns:
+        - npc_type: "hunter"
+          count: 1
+        - npc_type: "nemesis"
+          count: 1
+
+    greenhouse:
+      name: "Greenhouse"
+      description: "Overgrown vines crawl across cracked glass panes. Among the weeds, a few healthy herbs still grow in neat rows."
+      exits:
+        north: "laboratory"
+        west: "courtyard"
+      items: ["green_herb"]
+
+    courtyard:
+      name: "Courtyard"
+      description: "A moonlit courtyard with a dry fountain at its center. Wind rattles the iron gates, and nothing else moves."
+      exits:
+        east: "greenhouse"
+        west: "graveyard"
+
+    graveyard:
+      name: "Mansion Graveyard"
+      description: "Crooked headstones lean in the mud under a wall of mist. A small iron key glints on top of the oldest grave."
+      exits:
+        east: "courtyard"
+        north: "west_wing"
+      items: ["mansion_key"]
+
+    west_wing:
+      name: "West Wing Corridor"
+      description: "A long corridor lined with broken windows. Dragging footsteps echo from every direction at once."
+      exits:
+        south: "graveyard"
+        north: "main_hall"
+      spawns:
+        - npc_type: "zombie"
+          count: 3
+
+  npcs:
+    rebecca_chambers:
+      name: "Rebecca Chambers"
+      role: "quest_giver"
+      description: "A young STARS medic, pale but determined, clutching a first aid kit."
+      dialogue: ["Thank goodness, another survivor.", "This place is crawling with infected. I have a couple of tasks, if you are up for it."]
+      quests: ["find_item_box", "clear_zombie"]
+    barry_burton:
+      name: "Barry Burton"
+      role: "dialogue"
+      description: "A broad-shouldered STARS veteran with a magnum on his hip and a worried frown."
+      dialogue: ["Stay sharp. Whatever did this, it is not done yet.", "Keep to the lit rooms and save your ammo for the big ones."]
+    zombie:
+      name: "Zombie"
+      role: "enemy"
+      description: "A shambling infected figure in torn clothes. It groans and reaches for you."
+      stats:
+        hp: 30
+        damage: 10
+    hunter:
+      name: "Hunter"
+      role: "enemy"
+      description: "A reptilian bio-weapon built for killing, all claws and hunger."
+      stats:
+        hp: 100
+        damage: 25
+    nemesis:
+      name: "Nemesis"
+      role: "enemy"
+      description: "A towering experimental monstrosity in a black coat, hunting STARS survivors. It mutters one word over and over: STARS."
+      stats:
+        hp: 9999
+        damage: 9999
+    item_box:
+      name: "Item Box"
+      role: "dialogue"
+      description: "A dented metal storage box with a worn red lid."
+      dialogue: ["The lid is stuck fast. Scratched underneath: Come back with a clear head."]
+
+  items:
+    first_aid_spray:
+      name: "First Aid Spray"
+      description: "A medical spray that closes wounds and restores a small amount of HP."
+      obtainable: true
+    green_herb:
+      name: "Green Herb"
+      description: "A common herb with healing properties."
+      obtainable: true
+    combat_knife:
+      name: "Combat Knife"
+      description: "A standard-issue STARS knife. Reliable when the ammo runs out."
+      obtainable: true
+    mansion_key:
+      name: "Mansion Key"
+      description: "An ornate iron key engraved with a Spencer crest."
+      obtainable: true
+
+  quests:
+    find_item_box:
+      name: "Safe Storage"
+      description: "Find the Item Box in the Hidden Basement."
+      goal: "Find the Item Box in the Hidden Basement."
+      type: "talk"
+      target: "item_box"
+      reward: "You receive a Combat Knife. Unlocked new quest: Clear the Infestation!"
+      reward_item: "combat_knife"
+    clear_zombie:
+      name: "Clear the Infestation"
+      description: "Put down two zombies roaming the mansion."
+      goal: "Defeat 2 zombies."
+      type: "kill"
+      target: "zombie"
+      count: 2
+      reward: "You feel better. Your HP has been fully restored!"
+      reward_heal: true
