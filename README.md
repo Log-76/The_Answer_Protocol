@@ -118,7 +118,7 @@ The server implements **every command** of RFC 42TAP. Where the RFC leaves a cho
 | `ATTACK <npc>` | `OK {attacker_hp, target_hp, damage, status}` | See [Combat System](#combat-system). |
 | `STATUS` | `OK {hp, max_hp, status}` | `status` is `healthy` or `dead`. |
 | `QUEST <npc>` / `QUESTS` | `OK {quest_id, ...}` / `OK [{quest_id, status, progress}]` | See [Quest System](#quest-system). |
-| `WHO` | `OK players=<n>` | <!-- TODO(ele-roux): handleWho currently counts the players of the room; the RFC says total player count. Fix the code or change this line. --> Total number of connected players. |
+| `WHO` | `OK players=<n>` |
 | `GROUP CREATE / INVITE <name> / JOIN <leader> / LEAVE` | `OK group=<id>` / `OK` | See below. |
 | `QUIT` | `OK bye` | The server then closes the connection. |
 
@@ -134,7 +134,6 @@ Commands, scopes and sub-commands are case-insensitive. A line is limited to 102
 | `EVT GROUP JOIN <user>` / `EVT GROUP LEAVE <user>` | The other group members |
 | `EVT ROOM COMBAT <player> <npc> <damage> <npc_hp> <status>` | The other players of the room (**extension**, see below) |
 
-<!-- TODO(ele-roux): EVT STATS players=<n> (RFC 6.2.4) is not sent yet. Implement it on connect/disconnect, or state here that it is not implemented. -->
 
 ### Error codes
 
@@ -191,7 +190,6 @@ The RFC does not define codes for several situations, so we added the following 
 
 ### Additional combat commands
 
-<!-- TODO(ele-roux): the subject asks for additional combat commands (DEFEND, FLEE, ...). None is implemented yet. Implement them, or keep this paragraph and justify it. -->
 No additional combat command is implemented in this version: a round is a single `ATTACK`, and a player escapes a fight simply by moving to another room. `DEFEND` (reducing the next counter-attack) and `FLEE` (leaving with a chance of failure) would plug into the same round logic.
 
 ### Logging

@@ -41,6 +41,7 @@ func (c *Client) handleConnection(username string) {
 	c.hub.clients[username] = c
 	c.hub.enterRoomLocked(c, c.hub.startRoom)
 	c.push("OK connected")
+	c.hub.broadcastStatsLocked()
 }
 
 func (c *Client) handleQuit() {

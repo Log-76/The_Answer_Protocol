@@ -126,6 +126,7 @@ func (h *Hub) removeClient(c *Client) {
 	if h.clients[c.username] == c {
 		delete(h.clients, c.username)
 		h.leaveRoomLocked(c)
+		h.broadcastStatsLocked(
 	}
 	h.leaveGroupLocked(c)
 	for _, g := range h.groups {
